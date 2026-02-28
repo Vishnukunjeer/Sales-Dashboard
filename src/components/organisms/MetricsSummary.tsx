@@ -1,6 +1,7 @@
 // ORGANISM: MetricsSummary – Row of KPI stat cards
 import StatCard from "@/components/molecules/StatCard";
-import { DollarSign, ShoppingCart, TrendingUp, Target } from "lucide-react";
+import { IndianRupee, ShoppingCart, TrendingUp, Target } from "lucide-react";
+
 
 interface MetricsSummaryProps {
     totalRevenue: number;
@@ -17,8 +18,9 @@ export default function MetricsSummary({
 }: MetricsSummaryProps) {
     const fmt = (n: number) =>
         n >= 1_000_000
-            ? `$${(n / 1_000_000).toFixed(2)}M`
-            : `$${(n / 1_000).toFixed(1)}K`;
+            ? `₹${(n / 1_000_000).toFixed(2)}M`
+            : `₹${(n / 1_000).toFixed(1)}K`;
+
 
     return (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -26,19 +28,22 @@ export default function MetricsSummary({
                 title="Total Revenue"
                 value={fmt(totalRevenue)}
                 subtitle="Across selected years"
-                icon={<DollarSign size={20} />}
+                icon={<IndianRupee size={20} />}
+
                 trend="up"
             />
             <StatCard
                 title="Total Units Sold"
-                value={totalUnits.toLocaleString()}
+                value={totalUnits.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+
                 subtitle="Orders processed"
                 icon={<ShoppingCart size={20} />}
                 trend="up"
             />
             <StatCard
                 title="Avg. Order Value"
-                value={`$${avgOrderValue.toFixed(2)}`}
+                value={`₹${avgOrderValue.toFixed(2)}`}
+
                 subtitle="Per transaction"
                 icon={<Target size={20} />}
                 trend="neutral"

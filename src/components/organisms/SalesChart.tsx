@@ -1,6 +1,7 @@
 // ORGANISM: SalesChart – Recharts chart supporting Bar, Line, and Pie types
 "use client";
 
+import { useState, useEffect } from "react";
 import {
     BarChart,
     Bar,
@@ -19,6 +20,8 @@ import {
 import type { ChartType, YearKey } from "@/types/sales";
 import { getCombinedMonthlyData, getPieData } from "@/data/salesData";
 
+
+
 const YEAR_COLORS: Record<YearKey, string> = {
     "2022": "#6366f1",
     "2023": "#14b8a6",
@@ -34,8 +37,14 @@ interface SalesChartProps {
     category: string;
 }
 
+// Locale-independent INR formatter
+const fmtINR = (n: number) =>
+    `₹${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+
 const formatCurrency = (value: number) =>
-    `$${(value / 1000).toFixed(0)}K`;
+    `₹${(value / 1000).toFixed(0)}K`;
+
+
 
 const tooltipStyle = {
     backgroundColor: "#1f2937",
@@ -50,8 +59,23 @@ export default function SalesChart({
     threshold,
     category,
 }: SalesChartProps) {
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
     const data = getCombinedMonthlyData(selectedYears, threshold, category);
     const pieData = getPieData(selectedYears, threshold, category);
+
+    // Render a skeleton until client hydration is complete (avoids Recharts SSR mismatch)
+    if (!isMounted) {
+        return (
+            <div className="flex h-[380px] items-center justify-center">
+                <div className="h-full w-full animate-pulse rounded-lg bg-gray-700/30" />
+            </div>
+        );
+    }
 
     if (chartType === "pie") {
         return (
@@ -65,9 +89,10 @@ export default function SalesChart({
                         outerRadius={150}
                         paddingAngle={4}
                         dataKey="value"
-                        label={({ name, percent }) =>
-                            `${name} ${(percent * 100).toFixed(1)}%`
+                        label={({ name, percent }: { name?: string; percent?: number }) =>
+                            `${name ?? ""} ${((percent ?? 0) * 100).toFixed(1)}%`
                         }
+
                         labelLine={false}
                     >
                         {pieData.map((_, index) => (
@@ -79,7 +104,7 @@ export default function SalesChart({
                         ))}
                     </Pie>
                     <Tooltip
-                        formatter={(value: number) => [`$${value.toLocaleString()}`, ""]}
+                        formatter={(value) => [fmtINR(value as number), ""]}
                         contentStyle={tooltipStyle}
                     />
                     <Legend
@@ -100,7 +125,7 @@ export default function SalesChart({
                     <XAxis dataKey="month" tick={{ fill: "#9ca3af", fontSize: 12 }} />
                     <YAxis tickFormatter={formatCurrency} tick={{ fill: "#9ca3af", fontSize: 12 }} />
                     <Tooltip
-                        formatter={(value: number) => [`$${value.toLocaleString()}`, ""]}
+                        formatter={(value) => [fmtINR(value as number), ""]}
                         contentStyle={tooltipStyle}
                     />
                     <Legend
@@ -132,7 +157,7 @@ export default function SalesChart({
                 <XAxis dataKey="month" tick={{ fill: "#9ca3af", fontSize: 12 }} />
                 <YAxis tickFormatter={formatCurrency} tick={{ fill: "#9ca3af", fontSize: 12 }} />
                 <Tooltip
-                    formatter={(value: number) => [`$${value.toLocaleString()}`, ""]}
+                    formatter={(value) => [fmtINR(value as number), ""]}
                     contentStyle={tooltipStyle}
                     cursor={{ fill: "rgba(99,102,241,0.08)" }}
                 />

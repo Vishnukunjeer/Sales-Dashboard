@@ -24,7 +24,8 @@ export default function FilterInput({ value, onChange }: FilterInputProps) {
     return (
         <div className="flex items-end gap-2">
             <Input
-                label="Min. Monthly Sales ($)"
+                label="Min. Monthly Sales (₹)"
+
                 type="number"
                 min={0}
                 value={draft}

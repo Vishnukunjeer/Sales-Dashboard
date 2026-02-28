@@ -12,7 +12,10 @@ interface SalesTableProps {
     category: string;
 }
 
-const fmt = (n: number) => `$${n.toLocaleString()}`;
+// Locale-independent INR formatter – avoids SSR/client hydration mismatch
+const fmt = (n: number) => `₹${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+
+
 
 export default function SalesTable({
     selectedYears,
@@ -87,7 +90,9 @@ export default function SalesTable({
                                     (sum, d) => sum + d.monthly.filter((m) => m.total >= threshold).length,
                                     0
                                 )}{" "}
-                                rows shown (threshold ≥ ${threshold.toLocaleString()})
+                                rows shown (threshold ≥ ₹{Math.round(threshold).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")})
+
+
                             </td>
                             <td
                                 colSpan={
